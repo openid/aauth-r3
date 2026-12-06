@@ -1,54 +1,51 @@
 %%%
-title = "AAuth Rich Resource Requests (R3)"
+title = "AAuth Rich Resource Requests (R3) 1.0 – draft 00"
 abbrev = "AAuth-R3"
-ipr = "trust200902"
-area = "Security"
-workgroup = "TBD"
+ipr = "none"
+workgroup = "OpenID AAuth"
+date = 2026-12-06T00:00:00Z
 keyword = ["agent", "authorization", "http", "resource"]
 
 [seriesInfo]
 status = "standard"
 name = "Internet-Draft"
-value = "draft-hardt-aauth-r3-latest"
-stream = "IETF"
+value = "aauth-r3-1_0"
 
 [[author]]
 initials = "D."
 surname = "Hardt"
 fullname = "Dick Hardt"
+role = "editor"
 organization = "Hellō"
   [author.address]
   email = "dick.hardt@gmail.com"
 
 %%%
 
-<reference anchor="I-D.hardt-oauth-aauth-protocol" target="https://datatracker.ietf.org/doc/draft-hardt-oauth-aauth-protocol">
+<reference anchor="AAuth.Protocol" target="https://openid.net/specs/aauth-protocol-1_0.html">
   <front>
-    <title>AAuth Protocol</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>AAuth Protocol 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
-<reference anchor="I-D.hardt-aauth-events" target="https://datatracker.ietf.org/doc/draft-hardt-aauth-events">
+<reference anchor="AAuth.Events" target="https://openid.net/specs/aauth-events-1_0.html">
   <front>
-    <title>AAuth Events</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>AAuth Events 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
-<reference anchor="I-D.hardt-aauth-budgets" target="https://datatracker.ietf.org/doc/draft-hardt-aauth-budgets">
+<reference anchor="AAuth.Budgets" target="https://openid.net/specs/aauth-budgets-1_0.html">
   <front>
-    <title>AAuth Budgets</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>AAuth Budgets 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
@@ -173,13 +170,15 @@ organization = "Hellō"
 
 .# Abstract
 
-This document defines AAuth Rich Resource Requests (R3), an extension to the AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) that enables structured, vocabulary-based authorization for resource access. Resources publish R3 documents (content-addressed authorization definitions) and advertise vocabularies describing their operations. Agents request access using those vocabularies. Auth tokens carry granted operations in the same vocabulary format, enabling resources to enforce authorization directly from the token. Resources annotate individual operations in their vocabulary with the credential each requires, so an agent can plan before its first call. R3 provides human-displayable context for consent decisions and content-addressed audit provenance via the `r3_s256` hash in auth tokens.
+This document defines AAuth Rich Resource Requests (R3), an extension to the AAuth Protocol ([@!AAuth.Protocol]) that enables structured, vocabulary-based authorization for resource access. Resources publish R3 documents (content-addressed authorization definitions) and advertise vocabularies describing their operations. Agents request access using those vocabularies. Auth tokens carry granted operations in the same vocabulary format, enabling resources to enforce authorization directly from the token. Resources annotate individual operations in their vocabulary with the credential each requires, so an agent can plan before its first call. R3 provides human-displayable context for consent decisions and content-addressed audit provenance via the `r3_s256` hash in auth tokens.
 
 .# Discussion Venues
 
-*Note: This section is to be removed before publishing as an RFC.*
+[[ To be removed from the final specification ]]
 
-This document is part of the AAuth specification family. Source for this draft and an issue tracker can be found at https://github.com/dickhardt/AAuth.
+Discussion of this specification takes place in the OpenID Foundation AAuth Working Group, on the openid-specs-aauth mailing list (https://lists.openid.net/mailman/listinfo/openid-specs-aauth).
+
+Source for this draft and an issue tracker can be found at https://github.com/openid/aauth-r3.
 
 {mainmatter}
 
@@ -187,7 +186,7 @@ This document is part of the AAuth specification family. Source for this draft a
 
 **Status: Exploratory Draft**
 
-The AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) defines resource tokens as the mechanism by which resources declare what authorization is needed to access them, and scope strings as the primary way to express what operations are available. Scopes are sufficient for simple, well-known access patterns but are limited in five respects:
+The AAuth Protocol ([@!AAuth.Protocol]) defines resource tokens as the mechanism by which resources declare what authorization is needed to access them, and scope strings as the primary way to express what operations are available. Scopes are sufficient for simple, well-known access patterns but are limited in five respects:
 
 1. **Human comprehension.** Scope strings like `calendar:write` are not self-describing to a person deciding whether to approve, or to the PS presenting that decision.
 
@@ -211,7 +210,7 @@ The last of these exists because the resource is the only party that can describ
 
 # Conventions and Definitions
 
-{::boilerplate bcp14-tagged}
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [@!RFC2119] [@!RFC8174] when, and only when, they appear in all capitals, as shown here.
 
 # Terminology
 
@@ -227,21 +226,21 @@ Resources advertise their supported vocabularies in well-known metadata. Each vo
 
 ## Resource Metadata Extensions {#resource-metadata-extensions}
 
-R3 extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]):
+R3 extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!AAuth.Protocol]):
 
 ```json
 {
   "issuer": "https://calendar.example.com",
   "r3_vocabularies": {
-    "urn:aauth:vocabulary:mcp": "https://calendar.example.com/mcp",
-    "urn:aauth:vocabulary:openapi": "https://calendar.example.com/openapi.json"
+    "urn:openid:aauth:vocabulary:mcp": "https://calendar.example.com/mcp",
+    "urn:openid:aauth:vocabulary:openapi": "https://calendar.example.com/openapi.json"
   }
 }
 ```
 
-**`r3_vocabularies`** (OPTIONAL). A JSON object mapping vocabulary URIs to their discovery endpoints. Keys MUST be vocabulary URIs from the `urn:aauth:vocabulary:` namespace for standard vocabularies defined in this document, or third-party URI namespaces for proprietary vocabularies. Values are vocabulary-specific discovery endpoints (the MCP server URL, the OpenAPI spec URL, the gRPC reflection endpoint, etc.). A resource MAY advertise multiple vocabularies simultaneously.
+**`r3_vocabularies`** (OPTIONAL). A JSON object mapping vocabulary URIs to their discovery endpoints. Keys MUST be vocabulary URIs from the `urn:openid:aauth:vocabulary:` namespace for standard vocabularies defined in this document, or third-party URI namespaces for proprietary vocabularies. Values are vocabulary-specific discovery endpoints (the MCP server URL, the OpenAPI spec URL, the gRPC reflection endpoint, etc.). A resource MAY advertise multiple vocabularies simultaneously.
 
-R3 also defines an additional value for the `access_mode` field, registered in the AAuth Access Mode Value Registry ([@!I-D.hardt-oauth-aauth-protocol]): **`per-call`**, meaning the resource authorizes each invocation individually against that call's parameters (#per-call-proposals). A resource declares it here when every operation it exposes works that way, and on individual operations otherwise (#operation-access-annotations).
+R3 also defines an additional value for the `access_mode` field, registered in the AAuth Access Mode Value Registry ([@!AAuth.Protocol]): **`per-call`**, meaning the resource authorizes each invocation individually against that call's parameters (#per-call-proposals). A resource declares it here when every operation it exposes works that way, and on individual operations otherwise (#operation-access-annotations).
 
 ## Operation Identifier Scope {#operation-identifier-scope}
 
@@ -253,9 +252,9 @@ A resource that aggregates multiple backend services behind a single resource id
 
 This document defines seven standard vocabularies. Third parties MAY define additional vocabularies using their own URI namespaces. Each vocabulary defines: the vocabulary URI, the structure of operation requests, how the resource maps operations to R3 documents, and the discovery endpoint. Each standard vocabulary takes its operation identifiers from the revision of its format named in its section.
 
-Standard vocabularies use the `urn:aauth:vocabulary:` namespace.
+Standard vocabularies use the `urn:openid:aauth:vocabulary:` namespace.
 
-### MCP Vocabulary (`urn:aauth:vocabulary:mcp`) {#mcp-vocabulary}
+### MCP Vocabulary (`urn:openid:aauth:vocabulary:mcp`) {#mcp-vocabulary}
 
 For resources that expose an MCP server, as defined by MCP revision 2025-06-18 ([@!MCP]). The discovery endpoint is the MCP server URL. Agents discover available tool names via MCP tool discovery.
 
@@ -265,7 +264,7 @@ Each operation entry contains:
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:mcp",
+  "vocabulary": "urn:openid:aauth:vocabulary:mcp",
   "operations": [
     { "tool": "create_calendar_event" },
     { "tool": "modify_calendar_event" }
@@ -273,7 +272,7 @@ Each operation entry contains:
 }
 ```
 
-### OpenAPI Vocabulary (`urn:aauth:vocabulary:openapi`) {#openapi-vocabulary}
+### OpenAPI Vocabulary (`urn:openid:aauth:vocabulary:openapi`) {#openapi-vocabulary}
 
 For resources that expose an HTTP API described by OpenAPI 3.2.1 ([@!OpenAPI]). The discovery endpoint is the OpenAPI specification URL. Agents discover available operations by fetching and parsing the spec.
 
@@ -285,7 +284,7 @@ OpenAPI makes `operationId` optional. Every operation a resource exposes through
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:openapi",
+  "vocabulary": "urn:openid:aauth:vocabulary:openapi",
   "operations": [
     { "operationId": "createEvent" },
     { "operationId": "updateEvent" }
@@ -293,7 +292,7 @@ OpenAPI makes `operationId` optional. Every operation a resource exposes through
 }
 ```
 
-### gRPC Vocabulary (`urn:aauth:vocabulary:grpc`) {#grpc-vocabulary}
+### gRPC Vocabulary (`urn:openid:aauth:vocabulary:grpc`) {#grpc-vocabulary}
 
 For resources that expose a gRPC server, using gRPC over HTTP2 as of gRPC release 1.84.0 ([@!gRPC]) with services defined in proto3 ([@!Protobuf]). The discovery endpoint is the gRPC server reflection endpoint (supporting `grpc.reflection.v1.ServerReflection`) or a hosted `.proto` file URL.
 
@@ -303,7 +302,7 @@ Each operation entry contains:
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:grpc",
+  "vocabulary": "urn:openid:aauth:vocabulary:grpc",
   "operations": [
     { "method": "calendar.CalendarService/CreateEvent" },
     { "method": "calendar.CalendarService/UpdateEvent" }
@@ -311,7 +310,7 @@ Each operation entry contains:
 }
 ```
 
-### GraphQL Vocabulary (`urn:aauth:vocabulary:graphql`) {#graphql-vocabulary}
+### GraphQL Vocabulary (`urn:openid:aauth:vocabulary:graphql`) {#graphql-vocabulary}
 
 For resources that expose a GraphQL API, as defined by the September 2025 edition of the GraphQL specification ([@!GraphQL]). The discovery endpoint is the GraphQL endpoint. Agents discover the root operation types and their fields via GraphQL introspection (`__schema` query).
 
@@ -326,7 +325,7 @@ A GraphQL operation the agent executes is identified by its root operation type 
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:graphql",
+  "vocabulary": "urn:openid:aauth:vocabulary:graphql",
   "operations": [
     { "type": "mutation", "field": "createEvent" },
     { "type": "query", "field": "events" }
@@ -334,7 +333,7 @@ A GraphQL operation the agent executes is identified by its root operation type 
 }
 ```
 
-### AsyncAPI Vocabulary (`urn:aauth:vocabulary:asyncapi`) {#asyncapi-vocabulary}
+### AsyncAPI Vocabulary (`urn:openid:aauth:vocabulary:asyncapi`) {#asyncapi-vocabulary}
 
 For resources that emit events described by AsyncAPI 3.0.0 ([@!AsyncAPI]). The discovery endpoint is the AsyncAPI specification URL.
 
@@ -343,11 +342,11 @@ Each operation entry contains:
 - **`operationId`** (REQUIRED). The operation's key in the root `operations` object of the resource's AsyncAPI document, which AsyncAPI calls the `operationId`. The Operation Object itself has no `operationId` field.
 - **`action`** (OPTIONAL). `send` or `receive`. When present, it MUST equal the `action` of that operation in the resource's AsyncAPI document. AsyncAPI states `action` from the perspective of the application the document describes, which is the resource, so an event the resource emits is `send`.
 
-When a resource grants an agent an AsyncAPI subscription operation via R3, the actual subscription registration and event delivery use the AAuth Events protocol ([@?I-D.hardt-aauth-events]). The resource issues a subscription ticket URL in response to the authenticated request; the agent then completes subscription registration using a subscribe token per AAuth Events.
+When a resource grants an agent an AsyncAPI subscription operation via R3, the actual subscription registration and event delivery use the AAuth Events protocol ([@?AAuth.Events]). The resource issues a subscription ticket URL in response to the authenticated request; the agent then completes subscription registration using a subscribe token per AAuth Events.
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:asyncapi",
+  "vocabulary": "urn:openid:aauth:vocabulary:asyncapi",
   "operations": [
     { "operationId": "publishCalendarUpdate", "action": "send" },
     { "operationId": "receiveCalendarEvent", "action": "receive" }
@@ -355,7 +354,7 @@ When a resource grants an agent an AsyncAPI subscription operation via R3, the a
 }
 ```
 
-### WSDL Vocabulary (`urn:aauth:vocabulary:wsdl`) {#wsdl-vocabulary}
+### WSDL Vocabulary (`urn:openid:aauth:vocabulary:wsdl`) {#wsdl-vocabulary}
 
 For resources that expose a SOAP web service described by WSDL 1.1 ([@!WSDL]). The discovery endpoint is the WSDL document URL. This vocabulary covers WSDL 1.1 only.
 
@@ -368,14 +367,14 @@ WSDL 1.1 does not require operation names to be unique. A `portType` may contain
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:wsdl",
+  "vocabulary": "urn:openid:aauth:vocabulary:wsdl",
   "operations": [
     { "operation": "CreateCalendarEvent", "service": "CalendarService" }
   ]
 }
 ```
 
-### OData Vocabulary (`urn:aauth:vocabulary:odata`) {#odata-vocabulary}
+### OData Vocabulary (`urn:openid:aauth:vocabulary:odata`) {#odata-vocabulary}
 
 For resources that expose an OData service whose model is described in CSDL as defined by OData Version 4.01 ([@!OData-CSDL]). The discovery endpoint is the OData service root URL. Agents discover entity sets, functions, and actions via the `$metadata` document.
 
@@ -392,7 +391,7 @@ An issuer narrowing the grant (#auth-token-extensions) MAY narrow an entity set'
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:odata",
+  "vocabulary": "urn:openid:aauth:vocabulary:odata",
   "operations": [
     { "operation": "Events", "methods": ["GET", "POST", "PATCH"] },
     { "operation": "Calendar.SendCancellation",
@@ -414,7 +413,7 @@ Annotations carry a credential requirement, not a consequence. What an operation
 
 ## Access Mode Annotation {#access-mode-annotation}
 
-The access mode annotation carries one of the `access_mode` values defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol], Resource Metadata) and extended by (#resource-metadata-extensions):
+The access mode annotation carries one of the `access_mode` values defined in AAuth Protocol ([@!AAuth.Protocol], Resource Metadata) and extended by (#resource-metadata-extensions):
 
 | Value | What the agent presents |
 |---|---|
@@ -423,15 +422,15 @@ The access mode annotation carries one of the `access_mode` values defined in AA
 | `auth-token` | An auth token obtained from its PS with a resource token |
 | `per-call` | An auth token obtained for that one call, from a per-call proposal (#per-call-proposals) |
 
-`session-token` MUST NOT appear in an annotation. R3 grants travel in auth tokens, and a session token is the resource's own credential and carries none ([@!I-D.hardt-oauth-aauth-protocol], AAuth-Access Response Header), so R3 has nothing to annotate for such an operation.
+`session-token` MUST NOT appear in an annotation. R3 grants travel in auth tokens, and a session token is the resource's own credential and carries none ([@!AAuth.Protocol], AAuth-Access Response Header), so R3 has nothing to annotate for such an operation.
 
-The first three values are ordered by increasing requirement, and a credential satisfying a later one satisfies an earlier one. An agent holding an auth token for a resource presents it on every request there ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Usage), and a resource issues the resource token that an auth token is obtained with only after verifying a person token or an earlier auth token ([@!I-D.hardt-oauth-aauth-protocol], Resource Token), so every auth token follows from a person token the resource verified. An agent holding an auth token may therefore call that resource's `person-token` and `agent-token` operations without obtaining anything further. An `agent-token` operation is satisfied this way only where the resource does not decide on the agent identifier, which no person token or auth token carries ([@!I-D.hardt-oauth-aauth-protocol], Why No Agent Identifier Reaches a Resource). Where it does, the resource answers `requirement=agent-token` ([@!I-D.hardt-oauth-aauth-protocol], Agent Token Required), and the agent presents its agent token for that call.
+The first three values are ordered by increasing requirement, and a credential satisfying a later one satisfies an earlier one. An agent holding an auth token for a resource presents it on every request there ([@!AAuth.Protocol], Auth Token Usage), and a resource issues the resource token that an auth token is obtained with only after verifying a person token or an earlier auth token ([@!AAuth.Protocol], Resource Token), so every auth token follows from a person token the resource verified. An agent holding an auth token may therefore call that resource's `person-token` and `agent-token` operations without obtaining anything further. An `agent-token` operation is satisfied this way only where the resource does not decide on the agent identifier, which no person token or auth token carries ([@!AAuth.Protocol], Why No Agent Identifier Reaches a Resource). Where it does, the resource answers `requirement=agent-token` ([@!AAuth.Protocol], Agent Token Required), and the agent presents its agent token for that call.
 
 `per-call` is not a fourth rung on that ladder. It says that no credential held in advance is sufficient: the resource challenges every invocation, builds a proposal from that call's parameters, and the grant that results is consumed by that one call. An agent planning unattended work uses `per-call` to identify the operations that will block on a person.
 
 ## Budget Annotation {#budget-annotation}
 
-The budget annotation is a boolean. `true` means invoking this operation draws down a budget ([@?I-D.hardt-aauth-budgets]), and an agent intending to call it states a ceiling in its authorization endpoint request.
+The budget annotation is a boolean. `true` means invoking this operation draws down a budget ([@?AAuth.Budgets]), and an agent intending to call it states a ceiling in its authorization endpoint request.
 
 The annotation names no unit and no amount. The resource sets `unit` and `decimals` when it mints the resource token, by which point it has seen the agent's `r3_operations` request and knows which of its operations are in play. Any amount the agent proposes is narrowed by the resource, the PS, and the AS in turn.
 
@@ -443,7 +442,7 @@ A budget is carried in the `budget` claim of an auth token, so an annotated oper
 
 **An annotation replaces the default rather than intersecting with it.** A `person-token` annotation on a resource declaring `access_mode: auth-token` lowers the requirement for that operation. This is what lets a metered resource serve balance and history calls without an authorization round trip.
 
-**Annotations are advisory.** As with `access_mode` itself ([@!I-D.hardt-oauth-aauth-protocol], Resource Metadata), a resource MAY return any `AAuth-Requirement` at runtime regardless of what it published. An agent MUST be prepared for any operation to answer `401` or `202` with an `AAuth-Requirement`, including one annotated as needing no more than the agent already holds. Annotations let an agent plan; the runtime requirement is authoritative.
+**Annotations are advisory.** As with `access_mode` itself ([@!AAuth.Protocol], Resource Metadata), a resource MAY return any `AAuth-Requirement` at runtime regardless of what it published. An agent MUST be prepared for any operation to answer `401` or `202` with an `AAuth-Requirement`, including one annotated as needing no more than the agent already holds. Annotations let an agent plan; the runtime requirement is authoritative.
 
 **Annotations are not an enforcement surface.** A resource enforces `r3_granted` and `r3_per_call` from the auth token (#resource-enforcement). An annotation is a published expectation about what an operation needs, and a resource MUST NOT rely on an agent having read one.
 
@@ -515,11 +514,11 @@ A resource using one of these advertises what it expects through the resource-wi
 
 # Authorization Endpoint Extensions {#authorization-endpoint-extensions}
 
-R3 extends the authorization endpoint defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) with an `r3_operations` request parameter. When an agent wants to declare intended operations using a resource's vocabulary, it includes `r3_operations` in the authorization endpoint request body.
+R3 extends the authorization endpoint defined in AAuth Protocol ([@!AAuth.Protocol]) with an `r3_operations` request parameter. When an agent wants to declare intended operations using a resource's vocabulary, it includes `r3_operations` in the authorization endpoint request body.
 
 ## Request
 
-The agent sends `r3_operations` in the authorization endpoint request, presenting a person token in `Signature-Key` as the protocol requires there ([@!I-D.hardt-oauth-aauth-protocol], Authorization Endpoint):
+The agent sends `r3_operations` in the authorization endpoint request, presenting a person token in `Signature-Key` as the protocol requires there ([@!AAuth.Protocol], Authorization Endpoint):
 
 ```http
 POST /authorize HTTP/1.1
@@ -531,7 +530,7 @@ Signature-Key: sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtcGVyc29uK2p3dCJ9
 
 {
   "r3_operations": {
-    "vocabulary": "urn:aauth:vocabulary:openapi",
+    "vocabulary": "urn:openid:aauth:vocabulary:openapi",
     "operations": [
       { "operationId": "createEvent" },
       { "operationId": "updateEvent" }
@@ -545,13 +544,13 @@ Signature-Key: sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtcGVyc29uK2p3dCJ9
 - **`vocabulary`** (REQUIRED). A URI identifying the vocabulary. MUST be supported by the resource as advertised in `r3_vocabularies`.
 - **`operations`** (REQUIRED). An array of operation requests. Structure is vocabulary-specific; see (#mcp-vocabulary) through (#odata-vocabulary).
 
-An agent MAY send `r3_operations` in place of `scope` at the authorization endpoint, as R3 claims may replace `scope` in the resource token ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Structure).
+An agent MAY send `r3_operations` in place of `scope` at the authorization endpoint, as R3 claims may replace `scope` in the resource token ([@!AAuth.Protocol], Resource Token Structure).
 
 When `r3_operations` is present, the resource maps the declared operations to an appropriate R3 document and includes `r3_uri` and `r3_s256` in the resource token. When `r3_operations` is absent, the resource MAY still include R3 claims in the resource token based on its own policy.
 
 ## Response
 
-The resource returns a resource token as defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]), extended with R3 claims:
+The resource returns a resource token as defined in AAuth Protocol ([@!AAuth.Protocol]), extended with R3 claims:
 
 ```json
 {
@@ -582,7 +581,7 @@ The document MUST be served over HTTPS. The resource MUST require a valid HTTP M
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:mcp",
+  "vocabulary": "urn:openid:aauth:vocabulary:mcp",
   "operations": [
     { "tool": "create_calendar_event" },
     { "tool": "modify_calendar_event" }
@@ -603,7 +602,7 @@ The document MUST be served over HTTPS. The resource MUST require a valid HTTP M
 
 **`operations`** (REQUIRED). An array of operations covered by this R3 document, using the vocabulary-specific structure defined in (#mcp-vocabulary) through (#odata-vocabulary). This is the same format used in the agent's `r3_operations` request and in the auth token's `r3_granted` and `r3_per_call` claims.
 
-**`account`** (OPTIONAL). Present when the authorization endpoint request carried an `account` parameter ([@!I-D.hardt-oauth-aauth-protocol], Account Binding), carrying that same value. It identifies which account at the resource this authorization covers.
+**`account`** (OPTIONAL). Present when the authorization endpoint request carried an `account` parameter ([@!AAuth.Protocol], Account Binding), carrying that same value. It identifies which account at the resource this authorization covers.
 
 When `account` is present, the `display` section SHOULD name the account in terms the person recognises. The value itself is an identifier in the resource's namespace and may be opaque — a numeric company id, a workspace key — so a consent screen rendering it verbatim tells the person nothing about which of their accounts is being authorized. The resource holds the human-readable name and `display` is where it belongs; a PS renders `display` and is not expected to interpret `account`.
 
@@ -629,9 +628,9 @@ Verifying such a record later needs the bytes that were hashed. Either of two th
 
 ## Resource Token Extensions
 
-R3 extends the resource token defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) (a JWT with `typ: aa-resource+jwt`) with two additional payload claims. When a resource includes R3 information, it MUST include both.
+R3 extends the resource token defined in AAuth Protocol ([@!AAuth.Protocol]) (a JWT with `typ: aa-resource+jwt`) with two additional payload claims. When a resource includes R3 information, it MUST include both.
 
-The base claims are those of Resource Token Structure in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) and are not restated here. Note that `aud` is the PS URL in three-party access and the AS URL in four-party access, and that on a per-call challenge `presented_jti` names the auth token the request carried.
+The base claims are those of Resource Token Structure in AAuth Protocol ([@!AAuth.Protocol]) and are not restated here. Note that `aud` is the PS URL in three-party access and the AS URL in four-party access, and that on a per-call challenge `presented_jti` names the auth token the request carried.
 
 R3 extension claims:
 - **`r3_uri`** (REQUIRED for R3): The URI where the AS and the PS fetch the R3 document, with a signed request (#r3-document-access-restriction).
@@ -662,33 +661,33 @@ R3 extension claims:
 }
 ```
 
-Resource tokens MAY include both `scope` (as defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol])) and R3 claims. When both are present, the auth token's issuer MUST enforce both independently.
+Resource tokens MAY include both `scope` (as defined in AAuth Protocol ([@!AAuth.Protocol])) and R3 claims. When both are present, the auth token's issuer MUST enforce both independently.
 
 # R3 Processing {#r3-processing}
 
 The PS and the issuer of the auth token fetch R3 documents, for different purposes:
 
-- **The PS** fetches R3 to present the `display` section to the user during consent — summary, implications, data accessed, irreversibility. The PS uses this information to determine whether the request fits the mission scope and to obtain informed user consent. `display` is resource-asserted content, which the PS visually distinguishes from the agent's `justification` ([@!I-D.hardt-oauth-aauth-protocol], Consent Presentation).
+- **The PS** fetches R3 to present the `display` section to the user during consent — summary, implications, data accessed, irreversibility. The PS uses this information to determine whether the request fits the mission scope and to obtain informed user consent. `display` is resource-asserted content, which the PS visually distinguishes from the agent's `justification` ([@!AAuth.Protocol], Consent Presentation).
 - **The issuer** fetches R3 to evaluate `operations` for policy decisions and to populate `r3_granted` and `r3_per_call` in the auth token.
 
-The issuer is the AS in four-party access and the PS in three-party access ([@!I-D.hardt-oauth-aauth-protocol], PS Authorization Access (Three-Party)), where the PS fetches for both purposes. Each verifies `r3_s256` against the fetched document independently, and because R3 documents are content-addressed, each can cache aggressively by hash.
+The issuer is the AS in four-party access and the PS in three-party access ([@!AAuth.Protocol], PS Authorization Access (Three-Party)), where the PS fetches for both purposes. Each verifies `r3_s256` against the fetched document independently, and because R3 documents are content-addressed, each can cache aggressively by hash.
 
 ## Issuer Processing
 
 When the issuer of the auth token receives a resource token containing `r3_uri` and `r3_s256`, it MUST:
 
-1. Verify the resource token, and the `presented_token` sent with it, per ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Verification).
+1. Verify the resource token, and the `presented_token` sent with it, per ([@!AAuth.Protocol], Resource Token Verification).
 2. Fetch the R3 document at `r3_uri`. The issuer MAY use a cached copy if the cache entry was stored with the same `r3_s256` value.
 3. Compute the SHA-256 hash of the bytes received and compare it to `r3_s256`. If the hashes do not match, the issuer MUST reject the resource token.
 4. Record `r3_uri` and `r3_s256` in its audit log alongside the token issuance event, the timestamp, `ps` and `sub` from the resource token, `agent_jkt` from the resource token, and the agent identifier.
 5. Use the `operations` section for policy evaluation.
 6. Include `r3_uri`, `r3_s256`, `r3_granted`, and (if applicable) `r3_per_call` in the issued auth token.
 
-The agent identifier in step 4 does not come from the resource token. No token a resource issues carries one ([@!I-D.hardt-oauth-aauth-protocol], Why No Agent Identifier Reaches a Resource): the resource token binds to the agent's key through `agent_jkt` and names the person through `ps` and `sub`. The issuer takes the agent identifier from the `sub` of an agent token. In three-party access that is the agent token that signed the token request ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Request). In four-party access it is the `agent_token` the PS is REQUIRED to send alongside the resource token ([@!I-D.hardt-oauth-aauth-protocol], PS-to-AS Token Request); the PS is the only caller of an AS token endpoint ([@!I-D.hardt-oauth-aauth-protocol], PS-AS Federation), so the AS always has one. Where the request also carries a `subagent_token`, that token's `sub` is the agent the auth token is bound to and is the identifier the issuer records; the other agent token's `sub` is its parent, and an issuer that distinguishes them SHOULD record both.
+The agent identifier in step 4 does not come from the resource token. No token a resource issues carries one ([@!AAuth.Protocol], Why No Agent Identifier Reaches a Resource): the resource token binds to the agent's key through `agent_jkt` and names the person through `ps` and `sub`. The issuer takes the agent identifier from the `sub` of an agent token. In three-party access that is the agent token that signed the token request ([@!AAuth.Protocol], Auth Token Request). In four-party access it is the `agent_token` the PS is REQUIRED to send alongside the resource token ([@!AAuth.Protocol], PS-to-AS Token Request); the PS is the only caller of an AS token endpoint ([@!AAuth.Protocol], PS-AS Federation), so the AS always has one. Where the request also carries a `subagent_token`, that token's `sub` is the agent the auth token is bound to and is the identifier the issuer records; the other agent token's `sub` is its parent, and an issuer that distinguishes them SHOULD record both.
 
 ## Auth Token Delivery {#r3-auth-token-delivery}
 
-In four-party access the PS verifies the AS's auth token before returning it to the agent ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Delivery). When the token carries R3 claims, the PS also verifies that its `r3_uri` and `r3_s256` equal those of the resource token the PS sent, and that every operation in `r3_granted` and `r3_per_call` appears in the `operations` of that R3 document. An OData entity set entry appears there when the document's entry for that entity set covers every method the token's entry covers (#odata-vocabulary). An auth token that fails either check fails delivery verification, and the PS returns `as_unreachable` ([@!I-D.hardt-oauth-aauth-protocol], Token Endpoint Error Codes).
+In four-party access the PS verifies the AS's auth token before returning it to the agent ([@!AAuth.Protocol], Auth Token Delivery). When the token carries R3 claims, the PS also verifies that its `r3_uri` and `r3_s256` equal those of the resource token the PS sent, and that every operation in `r3_granted` and `r3_per_call` appears in the `operations` of that R3 document. An OData entity set entry appears there when the document's entry for that entity set covers every method the token's entry covers (#odata-vocabulary). An auth token that fails either check fails delivery verification, and the PS returns `as_unreachable` ([@!AAuth.Protocol], Token Endpoint Error Codes).
 
 ## Caching
 
@@ -696,9 +695,9 @@ The issuer is not required to retain R3 documents beyond their immediate use in 
 
 # Auth Token Extensions
 
-R3 extends the auth token defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) (a JWT with `typ: aa-auth+jwt`) with claims for audit provenance and vocabulary-based grants. The resource can enforce authorization directly from these claims.
+R3 extends the auth token defined in AAuth Protocol ([@!AAuth.Protocol]) (a JWT with `typ: aa-auth+jwt`) with claims for audit provenance and vocabulary-based grants. The resource can enforce authorization directly from these claims.
 
-The base claims are those of Auth Token Structure in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) and are not restated here. The issuer is the AS in four-party access and the PS in three-party access (#r3-processing). An auth token carries no agent identifier; `cnf` binds it to one key, and the resource enforces against `sub` and the R3 claims below.
+The base claims are those of Auth Token Structure in AAuth Protocol ([@!AAuth.Protocol]) and are not restated here. The issuer is the AS in four-party access and the PS in three-party access (#r3-processing). An auth token carries no agent identifier; `cnf` binds it to one key, and the resource enforces against `sub` and the R3 claims below.
 
 R3 extension claims:
 - **`r3_uri`** (REQUIRED for R3): The URI of the R3 document that was in effect at approval time.
@@ -727,14 +726,14 @@ R3 extension claims:
   "r3_uri": "https://calendar.example.com/r3/a1b2c3d4",
   "r3_s256": "aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789abcd",
   "r3_granted": {
-    "vocabulary": "urn:aauth:vocabulary:mcp",
+    "vocabulary": "urn:openid:aauth:vocabulary:mcp",
     "operations": [
       { "tool": "list_calendar_events" },
       { "tool": "modify_calendar_event" }
     ]
   },
   "r3_per_call": {
-    "vocabulary": "urn:aauth:vocabulary:mcp",
+    "vocabulary": "urn:openid:aauth:vocabulary:mcp",
     "operations": [
       { "tool": "create_calendar_event" }
     ]
@@ -791,7 +790,7 @@ Its members are resource-defined. They describe the result in terms the issuer c
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:mcp",
+  "vocabulary": "urn:openid:aauth:vocabulary:mcp",
   "operations": [ { "tool": "send_email" } ],
   "parameters": {
     "to": "mom@example.com",
@@ -807,12 +806,12 @@ Its members are resource-defined. They describe the result in terms the issuer c
 
 ## Flow {#per-call-flow}
 
-1. **Per-call challenge.** The agent invokes an `r3_per_call` operation. The resource builds the proposal, persists it keyed by its `r3_s256`, and returns `AAuth-Requirement` with a resource token whose `r3_uri`/`r3_s256` reference the proposal — either as a `401` the agent retries, or as a `202 Accepted` deferred delivery that holds the invocation ([@!I-D.hardt-oauth-aauth-protocol], Deferred Delivery). A resource that can hold the invocation SHOULD use `202`: the parameters never leave its hands, so the verification in step 3 disappears and the agent never reconstructs the call. The token carries only the reference, not the parameters.
-2. **Approval.** The agent sends the resource token to its PS as for any challenge, with the auth token it presented on the call as `presented_token` ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Request). The issuer fetches the proposal and evaluates `parameters` per policy; the PS renders `display` for user consent. On approval, the per-call auth token the issuer returns echoes the proposal's `r3_uri`/`r3_s256` and lists the now-approved operation in `r3_granted`. It expires no later than the auth token presented on the call ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Structure).
+1. **Per-call challenge.** The agent invokes an `r3_per_call` operation. The resource builds the proposal, persists it keyed by its `r3_s256`, and returns `AAuth-Requirement` with a resource token whose `r3_uri`/`r3_s256` reference the proposal — either as a `401` the agent retries, or as a `202 Accepted` deferred delivery that holds the invocation ([@!AAuth.Protocol], Deferred Delivery). A resource that can hold the invocation SHOULD use `202`: the parameters never leave its hands, so the verification in step 3 disappears and the agent never reconstructs the call. The token carries only the reference, not the parameters.
+2. **Approval.** The agent sends the resource token to its PS as for any challenge, with the auth token it presented on the call as `presented_token` ([@!AAuth.Protocol], Auth Token Request). The issuer fetches the proposal and evaluates `parameters` per policy; the PS renders `display` for user consent. On approval, the per-call auth token the issuer returns echoes the proposal's `r3_uri`/`r3_s256` and lists the now-approved operation in `r3_granted`. It expires no later than the auth token presented on the call ([@!AAuth.Protocol], Auth Token Structure).
 3. **Enforced completion.** Under `202`, the resource executes the held call when a valid per-call auth token arrives at the pending URL; there are no parameters to verify, because the agent never re-sends the call. Under `401`, the agent retries the actual call with the per-call auth token, and the resource recovers the proposal from its store via `r3_s256` and MUST verify that the agent's actual parameters match the approved proposal: inline parameter values MUST be compared structurally (JSON value equality — member order and insignificant whitespace do not affect the result), and for any parameter represented as a digest the resource MUST verify that `BASE64URL(SHA-256(presented-value))` equals the stored `s256`, so the agent MUST present those values byte-identically. If anything differs, the resource MUST reject the call. An approval to email one recipient cannot be replayed against another.
-4. **Single use.** The grant is consumed by the call it approved, on either delivery. A resource MUST NOT execute more than one invocation under one per-call auth token: under `202`, completion consumes the pending record; under `401`, the resource MUST mark the stored proposal consumed when it executes the call. A repeated presentation of the same per-call auth token is answered from the retained result, keyed by the auth token's `jti`, per the Deferred Delivery rules of AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]). Under `202`, the pending URL answers from that record, not with `410 Gone`, until the retention ends ([@!I-D.hardt-oauth-aauth-protocol], Pending URL Security).
+4. **Single use.** The grant is consumed by the call it approved, on either delivery. A resource MUST NOT execute more than one invocation under one per-call auth token: under `202`, completion consumes the pending record; under `401`, the resource MUST mark the stored proposal consumed when it executes the call. A repeated presentation of the same per-call auth token is answered from the retained result, keyed by the auth token's `jti`, per the Deferred Delivery rules of AAuth Protocol ([@!AAuth.Protocol]). Under `202`, the pending URL answers from that record, not with `410 Gone`, until the retention ends ([@!AAuth.Protocol], Pending URL Security).
 
-A per-call approval can take longer than the auth token the agent presented on the call has left to live, and the per-call auth token cannot outlive it (step 2). If that auth token expires before the person approves, the PS answers `expired_presented_token` ([@!I-D.hardt-oauth-aauth-protocol], Token Endpoint Error Codes). The agent then refreshes top down ([@!I-D.hardt-oauth-aauth-protocol], Expiry and the Refresh Margin) and resubmits the call, which the resource challenges again against the agent's new auth token. The PS SHOULD apply the approval it already recorded rather than ask the person again ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Structure). Under `202` delivery, the held invocation is re-requested: the agent sends the call again rather than polling the original pending URL.
+A per-call approval can take longer than the auth token the agent presented on the call has left to live, and the per-call auth token cannot outlive it (step 2). If that auth token expires before the person approves, the PS answers `expired_presented_token` ([@!AAuth.Protocol], Token Endpoint Error Codes). The agent then refreshes top down ([@!AAuth.Protocol], Expiry and the Refresh Margin) and resubmits the call, which the resource challenges again against the agent's new auth token. The PS SHOULD apply the approval it already recorded rather than ask the person again ([@!AAuth.Protocol], Resource Token Structure). Under `202` delivery, the held invocation is re-requested: the agent sends the call again rather than polling the original pending URL.
 
 ## Large and Sensitive Payloads {#large-and-sensitive-payloads}
 
@@ -838,7 +837,7 @@ The resource decides what of the result it puts in the proposal and what it rele
 
 ```json
 {
-  "vocabulary": "urn:aauth:vocabulary:openapi",
+  "vocabulary": "urn:openid:aauth:vocabulary:openapi",
   "operations": [ { "operationId": "runQuery" } ],
   "parameters": { "query": "SELECT * FROM employees WHERE department = 'Engineering'" },
   "result": {
@@ -853,18 +852,18 @@ The resource decides what of the result it puts in the proposal and what it rele
 }
 ```
 
-What `result` says also outlives the release decision. A person approving release learns what the agent is about to hold, and so does the PS: an agent granted a result carrying national identifiers is an agent that now holds them, and the PS evaluates its next token request in that knowledge. A PS MAY approve release into a mission and refuse the agent's subsequent request to send the same data to another resource. The PS is the only party positioned to make that judgment — it sees every request the agent makes across resources, where each resource sees only its own — and `result` is what gives it something to judge. This document defines no vocabulary for the members a resource states and requires no PS to act on them. The decision is governance, made against the mission ([@!I-D.hardt-oauth-aauth-protocol]), not enforcement at the resource.
+What `result` says also outlives the release decision. A person approving release learns what the agent is about to hold, and so does the PS: an agent granted a result carrying national identifiers is an agent that now holds them, and the PS evaluates its next token request in that knowledge. A PS MAY approve release into a mission and refuse the agent's subsequent request to send the same data to another resource. The PS is the only party positioned to make that judgment — it sees every request the agent makes across resources, where each resource sees only its own — and `result` is what gives it something to judge. This document defines no vocabulary for the members a resource states and requires no PS to act on them. The decision is governance, made against the mission ([@!AAuth.Protocol]), not enforcement at the resource.
 
-A call whose execution is metered or billed is not a candidate for release gating: the rule above requires approval to precede it. Where a resource meters something other than execution and the person declines release, whether that call draws down a budget is the resource's metering policy, as it is for a failed call (AAuth Budgets [@?I-D.hardt-aauth-budgets], Failed Calls); whatever it meters, its record and counters MUST reflect.
+A call whose execution is metered or billed is not a candidate for release gating: the rule above requires approval to precede it. Where a resource meters something other than execution and the person declines release, whether that call draws down a budget is the resource's metering policy, as it is for a failed call (AAuth Budgets [@?AAuth.Budgets], Failed Calls); whatever it meters, its record and counters MUST reflect.
 
 # Security Considerations
 
 ## R3 Document Access Restriction {#r3-document-access-restriction}
 
-A party fetching `r3_uri` MUST sign the request with an HTTP Message Signature as a server in its own right, under the `jwks_uri` scheme with `id` set to its `issuer` ([@!I-D.hardt-oauth-aauth-protocol], Keying Material). The resource MUST verify the signature and MUST reject any request whose signer, identified by `id`, is not a party entitled to that document. Two parties are:
+A party fetching `r3_uri` MUST sign the request with an HTTP Message Signature as a server in its own right, under the `jwks_uri` scheme with `id` set to its `issuer` ([@!AAuth.Protocol], Keying Material). The resource MUST verify the signature and MUST reject any request whose signer, identified by `id`, is not a party entitled to that document. Two parties are:
 
 - the AS named in the `aud` of a resource token carrying that `r3_uri`; and
-- the PS named in the `ps` claim of that resource token: the issuer of the person token the resource verified before issuing it, or on a step-up or per-call challenge the `ps` of the auth token it verified ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Structure).
+- the PS named in the `ps` claim of that resource token: the issuer of the person token the resource verified before issuing it, or on a step-up or per-call challenge the `ps` of the auth token it verified ([@!AAuth.Protocol], Resource Token Structure).
 
 In three-party access these are the same party — `aud` is the PS. In four-party access both fetch, and for different reasons: the AS reads `operations` to evaluate policy, the PS reads `display` to render consent (#r3-processing). Any other signer MUST be rejected.
 
@@ -900,14 +899,22 @@ This document requests registration of the following JWT claims in the IANA JSON
 
 | Claim Name | Claim Description | Change Controller | Reference |
 |---|---|---|---|
-| `r3_uri` | R3 document URI | IETF | This document |
-| `r3_s256` | R3 document SHA-256 hash | IETF | This document |
-| `r3_granted` | Fully authorized operations in vocabulary format | IETF | This document |
-| `r3_per_call` | Operations authorized in principle, requiring approval of each call | IETF | This document |
+| `r3_uri` | R3 document URI | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document |
+| `r3_s256` | R3 document SHA-256 hash | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document |
+| `r3_granted` | Fully authorized operations in vocabulary format | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document |
+| `r3_per_call` | Operations authorized in principle, requiring approval of each call | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document |
+
+# OpenID Foundation Registries {#oidf-registries}
+
+This specification registers a value in a registry established by AAuth Protocol ([@!AAuth.Protocol]) and establishes the AAuth R3 Vocabulary Registry. Both registries are maintained by the OpenID Foundation.
+
+> **Editor's Note:** The OpenID Foundation will need to create these registries. Their location and the address to which registration requests are sent are to be determined.
+
+> **Editor's Note:** This document uses `urn:openid:aauth:` names. OpenID Foundation control of the `urn:openid` namespace is under discussion.
 
 ## AAuth Access Mode Value Registration
 
-This document requests registration of the following value in the AAuth Access Mode Value Registry established by AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]):
+This document requests registration of the following value in the AAuth Access Mode Value Registry established by AAuth Protocol ([@!AAuth.Protocol]):
 
 | Value | Description | Reference |
 |-------|-------------|-----------|
@@ -919,83 +926,25 @@ This specification establishes the AAuth R3 Vocabulary Registry. The initial con
 
 | Vocabulary URI | Interface Type | Reference |
 |----------------|---------------|-----------|
-| `urn:aauth:vocabulary:mcp` | MCP server | This document |
-| `urn:aauth:vocabulary:openapi` | HTTP/REST | This document |
-| `urn:aauth:vocabulary:grpc` | gRPC | This document |
-| `urn:aauth:vocabulary:graphql` | GraphQL | This document |
-| `urn:aauth:vocabulary:asyncapi` | Event-driven | This document |
-| `urn:aauth:vocabulary:wsdl` | SOAP/WSDL | This document |
-| `urn:aauth:vocabulary:odata` | OData | This document |
+| `urn:openid:aauth:vocabulary:mcp` | MCP server | This document |
+| `urn:openid:aauth:vocabulary:openapi` | HTTP/REST | This document |
+| `urn:openid:aauth:vocabulary:grpc` | gRPC | This document |
+| `urn:openid:aauth:vocabulary:graphql` | GraphQL | This document |
+| `urn:openid:aauth:vocabulary:asyncapi` | Event-driven | This document |
+| `urn:openid:aauth:vocabulary:wsdl` | SOAP/WSDL | This document |
+| `urn:openid:aauth:vocabulary:odata` | OData | This document |
 
 New values may be registered following the Specification Required policy ([@!RFC8126], Section 4.6).
 
 ### Designated Expert Instructions
 
-Registration requests for the AAuth R3 Vocabulary Registry are evaluated by a designated expert appointed by the IESG. Registration requests should be sent to IANA, which will forward them to the designated expert. The expert is expected to respond within two weeks. Denials should include an explanation and, if applicable, suggestions for how the request could be revised to be successful.
+Registration requests for the AAuth R3 Vocabulary Registry are evaluated by a designated expert appointed by the OpenID Foundation. Registration requests are sent to the OpenID Foundation, which forwards them to the designated expert. The expert is expected to respond within two weeks. Denials should include an explanation and, if applicable, suggestions for how the request could be revised to be successful.
 
 A registration request must include the proposed vocabulary URI, the interface type it describes, and a reference to the specification defining it. The designated expert should verify that:
 
-- The vocabulary URI follows the `urn:aauth:vocabulary:<name>` pattern, where `<name>` is a lowercase token using only lowercase letters, digits, and hyphen, and is not confusingly similar to an existing entry.
+- The vocabulary URI follows the `urn:openid:aauth:vocabulary:<name>` pattern, where `<name>` is a lowercase token using only lowercase letters, digits, and hyphen, and is not confusingly similar to an existing entry.
 - The referenced specification is stable and freely available, and defines how operation identifiers are derived from the interface description in sufficient detail that independent implementations produce the same identifiers for the same interface.
 - The vocabulary covers an interface type not already served by an existing entry, or provides clear justification for an alternative vocabulary for an existing interface type.
-
-# Implementation Status
-
-*Note: This section is to be removed before publishing as an RFC.*
-
-Known implementations are listed at <https://github.com/openid/aauth/blob/main/resources.md#implementations>.
-
-# Document History
-
-*Note: This section is to be removed before publishing as an RFC.*
-
-Everything under `draft-hardt-aauth-r3-00` is a change to the editor's copy, made while the design was being explored against implementations in progress. Earlier entries were logged under `-01` and `-02` before it was settled that the whole of this work becomes the first submission; they are one list here, which is `draft-hardt-aauth-r3-00`. Readers wanting the detail behind any entry will find it in the repository's history and pull requests.
-
-- draft-hardt-aauth-r3-01
-  - Each standard vocabulary cites its format as a normative reference and names the revision its identifiers come from: MCP 2025-06-18, OpenAPI 3.2.1, gRPC over HTTP2 as of gRPC 1.84.0 with proto3 service definitions, GraphQL September 2025, AsyncAPI 3.0.0, WSDL 1.1, and OData CSDL 4.01. Issue #249.
-  - An AsyncAPI operation is identified by its key in the root `operations` object. `action` stays OPTIONAL and, when present, MUST equal the `action` of that operation in the resource's AsyncAPI document, which states it from the resource's perspective. Issue #246.
-  - Every OpenAPI operation offered through R3 MUST have an `operationId`, unique across the document, and the rule covers operations under `webhooks` and `callbacks`. An operation without one is not offered through R3. A resource SHOULD NOT change an advertised `operationId`; a changed one names a different operation, which existing grants do not cover. Issue #255.
-  - Verifying an audit record later needs the R3 document's bytes, from a retained copy or from an `r3_uri` whose bytes never change. The audit claims no longer call the record permanent. Issue #247.
-  - Declared the OData annotation terms in vocabulary `dev.aauth.R3.V1`, alias `AAuth`: `AccessMode` is an `Edm.String` and `Budget` an `Edm.Boolean` defaulting to `true`, both applying to entity sets and bound actions and functions. Issue #248.
-  - A GraphQL entry names a root operation type and a root field (`type` and `field`), validated against the schema, in place of the operation name, which is defined in the agent's executable document and not in the schema. An operation the agent executes matches a grant only when every root field it selects does. Issue #243.
-  - The WSDL vocabulary covers WSDL 1.1 only, and only documents in which each offered operation's identifier, `operation` with `service` where given, identifies exactly one operation. A resource cannot use the vocabulary for a document with overloaded operations or with same-named operations it cannot tell apart, and MUST NOT advertise it for one. Issue #244.
-  - OData: an entity set entry without `methods` covers every method the resource supports for that entity set, and narrowing in `r3_granted` or `r3_per_call` means a subset of the methods the R3 document's entry covers. A bound action is identified by its namespace-qualified name and `binding`, its binding parameter type, and a bound function also by `parameters`, its non-binding parameter names, so an entry selects one overload. The `EntitySet/Name` form is removed. Issue #245.
-  - Implementation Status points to the list of known implementations in the OpenID AAuth repository. Issue #265.
-- draft-hardt-aauth-r3-00
-  - Aligned with AAuth Protocol -11 as published. A party fetching an R3 document signs as a server under the `jwks_uri` scheme, and the entitled PS is the resource token's `ps`, which on a per-call challenge comes from the auth token the request carried, not a person token. The PS renders `display` as resource-asserted content per Consent Presentation. Issuer Processing verifies the resource token and its `presented_token` per Resource Token Verification, and no longer provides for an AS reached other than by a PS-to-AS token request, since the PS is the only caller. A per-call auth token expires no later than the auth token presented on the call, and under `202` its retained result is the pending URL's exception to `410 Gone`. The access-mode ladder rests on a resource verifying a person token or an auth token before issuing a resource token. A runtime requirement may arrive on a `202` as well as a `401`. The JWT claim registrations name a change controller.
-  - A person token or auth token satisfies an `agent-token` operation only where the resource does not decide on the agent identifier. Where it does, the resource answers `requirement=agent-token`, and the agent presents its agent token for that call.
-  - A per-call approval that outlasts the presented auth token: the PS answers `expired_presented_token`, the agent refreshes top down and resubmits the call, and the PS SHOULD apply the approval it already recorded. Under `202` delivery the held invocation is re-requested.
-  - `r3_operations` MAY be sent in place of `scope` at the authorization endpoint.
-  - R3 Processing, Issuer Processing (was AS Processing), Auth Token Extensions, and Per-Call Proposals name the auth token's issuer: the PS in three-party access, the AS in four-party access.
-  - `session-token` stays out of annotations for a stated reason: R3 grants travel in auth tokens, and a session token is the resource's own credential and carries none.
-  - Added Auth Token Delivery: in four-party access the PS verifies that the AS's auth token carries the resource token's `r3_uri` and `r3_s256`, and that `r3_granted` and `r3_per_call` fall within the R3 document's `operations`. A failure is `as_unreachable`.
-  - Consistency pass against AAuth Protocol -11. The base-claim recitals in Resource Token Extensions and Auth Token Extensions are replaced by pointers to the protocol, since they had drifted twice; they also called the issuer an "Auth server", which is not a term. The access-mode ladder no longer rests on every request carrying an agent token, which -11 removed. The authorization endpoint example presents a person token. The single-use rule points at the protocol's Deferred Delivery rule for the retained result instead of restating it.
-  - Resource token recital: `presented_jti` is the `jti` of the token the request carried, the person token or, on a per-call challenge, the auth token, and `ps` and `sub` are copied from that token. Follows AAuth Protocol -11, issue #152 there.
-  - Rewrote Why Not RAR and the Comparison with RAR table. The argument led with directionality — RAR client-declared, R3 resource-declared — which is no longer the live counterposition: OAuth Transaction Authorization Challenge ([@?I-D.rosomakho-oauth-txn-challenge]) has the protected resource sign `authorization_details` in a challenge from which the AS derives the granted authorization details. The comparison is now against resource-declared RAR, and rests on content addressing, agent opacity, and carriage by reference. The complementary position is kept and restated.
-  - Added Approving Release Rather Than Execution: for an operation with no side effects, a resource MAY run the call and seek approval to release the result rather than to execute. No wire change — `access_mode` stays `per-call` and the `202` deferred delivery already holds the invocation. The proposal then describes the actual result rather than inferring consequence from parameters, and there is nothing for the `401` comparison step to compare.
-  - Added the OPTIONAL `result` member to the proposal document. Its presence signals that the resource has run the operation and is seeking approval to release the result; its resource-defined members describe what the result holds, which is what the PS judges the agent's next request against. The result itself is not carried, and no digest of it: the resource would be hashing bytes only it holds, which no reader of the proposal ever obtains to check it against.
-  - `display` MUST state that the operation has run where the resource executed before seeking approval, and a resource MUST NOT execute before approval where execution is itself the audited, metered, or billed event. Also stated that the resource decides what of the result it puts in the proposal and what it releases — the same privacy control as for parameter digests, applied on the output side.
-  - Budget accounting for a call executed but not released: a metered or billed execution is not a candidate for release gating, since approval MUST precede it; otherwise whether a declined release draws down a budget is the resource's metering policy, as for a failed call in AAuth Budgets ([@?I-D.hardt-aauth-budgets]).
-  - Brought the base-claim recitals in Resource Token Extensions and Auth Token Extensions up to AAuth Protocol -11. The `agent` claim is gone from both tokens: a resource token now carries `ps`, `sub`, and `presented_jti`, and an auth token carries `ps` and a REQUIRED directed `sub`, with `mission_s256` OPTIONAL. The examples were updated to match, including the auth token's `sub`, which showed an email address where the value is an opaque directed identifier.
-  - AS Processing required the AS to log "the agent identifier" against a resource token that no longer carries one. The step now names identifiers the AS actually holds — `ps`, `sub`, and `agent_jkt` from the resource token — and says where the agent identifier does come from: the `sub` of the `agent_token` the PS is REQUIRED to send on the PS-to-AS token request, or of the `subagent_token` where one is present. An AS reached any other way has no agent token and MUST NOT infer an agent identity.
-  - R3 Document Access Restriction identified the entitled PS by the `ps` claim of the agent token. Under -11 an agent presents a person token in place of its agent token at the authorization endpoint, so the resource may never see an agent token, and that claim is OPTIONAL in any case. The entitled PS is now the issuer of the person token the resource verified, which is the REQUIRED `ps` claim of the resource token the resource itself issued.
-  - Added operation access annotations: a resource states, on the operation in its own vocabulary, which credential the operation requires and whether it consumes budget. The vocabulary is where they go because it is the only description of the resource's operations an agent can read — R3 documents are PS- and AS-only. Annotations are sparse against the resource-wide `access_mode`, replace it rather than intersect with it, and stay advisory: the runtime `AAuth-Requirement` remains authoritative. Encodings defined for MCP, OpenAPI, AsyncAPI, and OData; none for gRPC, GraphQL, or WSDL, whose discovery mechanisms do not carry annotations to a generic caller.
-  - Added the `access_mode` value `per-call`, for a resource or an operation that authorizes each invocation individually against its parameters, and registered it in the AAuth Access Mode Value Registry.
-  - Renamed the auth token claim `r3_conditional` to `r3_per_call`, matching the `per-call` access mode. "Conditional" did not say what the condition was.
-  - Removed the `version` field. R3 documents are content-addressed, so a revision is a different document at a different hash; `version` named nothing the hash did not, and nothing prevented two different documents carrying the same value.
-  - Per-call grants are single-use on either delivery, with completion answered idempotently from the retained result. The `401` retry gained the comparison semantics it lacked — structural equality for inline parameters, digest equality for `s256` parameters — and a resource that can hold the invocation SHOULD use the `202` deferred delivery AAuth Protocol defines, under which nothing is re-sent and nothing is compared. Addresses issue #92.
-  - Renamed `person_token_jti` to `presented_jti`, following AAuth Protocol.
-  - Added per-call proposals: an `r3_conditional` operation is challenged at call time, and the resource builds a content-addressed proposal carrying the concrete parameters, which the AS evaluates and the resource binds on retry. A parameter MAY be carried as a digest so large or sensitive values stay between the agent and the resource.
-  - Added the OPTIONAL `account` field, carrying the `account` value the authorization endpoint request named. `display` SHOULD name the account in terms the person recognises, the value itself being an identifier in the resource's namespace that may be opaque.
-  - Content addressing hashes the bytes as served; canonicalization removed.
-  - A resource MUST compose a single R3 document when the requested operations span more than one of its internal definitions.
-  - Added operation identifier scope rules, and what a resource aggregating multiple backend services behind one resource identifier MUST do.
-  - Aligned with the AAuth Protocol: `issuer` in resource metadata, and `dwk` values `aauth-access.json` and `aauth-person.json` in auth tokens.
-  - Initial draft.
-
-# Acknowledgments
-
-The author would like to thank reviewers for their feedback, and Ben McAdams for a pull request correcting this document's reference to the AAuth Protocol specification.
 
 {backmatter}
 
@@ -1019,13 +968,13 @@ RAR and R3 remain complementary. RAR is the OAuth-native way to express structur
 
 | Vocabulary URI | Interface Type | Operation Identifier | Discovery Mechanism |
 |----------------|---------------|---------------------|---------------------|
-| `urn:aauth:vocabulary:mcp` | MCP server | Tool name | MCP tool discovery |
-| `urn:aauth:vocabulary:openapi` | HTTP/REST | `operationId` | OpenAPI spec URL |
-| `urn:aauth:vocabulary:grpc` | gRPC | `package.Service/Method` | Server reflection or `.proto` URL |
-| `urn:aauth:vocabulary:graphql` | GraphQL | Root operation type and root field | GraphQL introspection |
-| `urn:aauth:vocabulary:asyncapi` | Event-driven | Key in `operations` | AsyncAPI spec URL |
-| `urn:aauth:vocabulary:wsdl` | SOAP/WSDL | Operation name, with service name where given | WSDL document URL |
-| `urn:aauth:vocabulary:odata` | OData | Entity set, or bound operation's qualified name and binding type, with non-binding parameter names for a function | `$metadata` URL |
+| `urn:openid:aauth:vocabulary:mcp` | MCP server | Tool name | MCP tool discovery |
+| `urn:openid:aauth:vocabulary:openapi` | HTTP/REST | `operationId` | OpenAPI spec URL |
+| `urn:openid:aauth:vocabulary:grpc` | gRPC | `package.Service/Method` | Server reflection or `.proto` URL |
+| `urn:openid:aauth:vocabulary:graphql` | GraphQL | Root operation type and root field | GraphQL introspection |
+| `urn:openid:aauth:vocabulary:asyncapi` | Event-driven | Key in `operations` | AsyncAPI spec URL |
+| `urn:openid:aauth:vocabulary:wsdl` | SOAP/WSDL | Operation name, with service name where given | WSDL document URL |
+| `urn:openid:aauth:vocabulary:odata` | OData | Entity set, or bound operation's qualified name and binding type, with non-binding parameter names for a function | `$metadata` URL |
 
 # Comparison with RAR
 
@@ -1039,3 +988,28 @@ RAR and R3 remain complementary. RAR is the OAuth-native way to express structur
 | Large values | Inline | Digest with optional excerpt |
 | Human display | `reason` in a challenge | `display` section |
 | Irreversibility | Not specified | `display.irreversible` |
+
+# Acknowledgments
+
+The author would like to thank reviewers for their feedback, and Ben McAdams for a pull request correcting this document's reference to the AAuth Protocol specification.
+
+# Notices
+
+Copyright (c) 2026 The OpenID Foundation.
+
+The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer, or other interested party a non-exclusive, royalty free, worldwide copyright license to reproduce, prepare derivative works from, distribute, perform and display, this Implementers Draft, Final Specification, or Final Specification Incorporating Errata Corrections solely for the purposes of (i) developing specifications, and (ii) implementing Implementers Drafts, Final Specifications, and Final Specification Incorporating Errata Corrections based on such documents, provided that attribution be made to the OIDF as the source of the material, but that such attribution does not indicate an endorsement by the OIDF.
+
+The technology described in this specification was made available from contributions from various sources, including members of the OpenID Foundation and others. Although the OpenID Foundation has taken steps to help ensure that the technology is available for distribution, it takes no position regarding the validity or scope of any intellectual property or other rights that might be claimed to pertain to the implementation or use of the technology described in this specification or the extent to which any license under such rights might or might not be available; neither does it represent that it has made any independent effort to identify any such rights. The OpenID Foundation and the contributors to this specification make no (and hereby expressly disclaim any) warranties (express, implied, or otherwise), including implied warranties of merchantability, non-infringement, fitness for a particular purpose, or title, related to this specification, and the entire risk as to implementing this specification is assumed by the implementer. The OpenID Intellectual Property Rights policy (found at openid.net) requires contributors to offer a patent promise not to assert certain patent claims against other contributors and against implementers. OpenID invites any interested party to bring to its attention any copyrights, patents, patent applications, or other proprietary rights that may cover technology that may be required to practice this specification.
+
+# Document History
+
+[[ To be removed from the final specification ]]
+
+- -00
+  - Contributed to the OpenID Foundation AAuth Working Group as AAuth Rich Resource Requests (R3) 1.0, from draft-hardt-aauth-r3-00, with the changes in the -01 editor's copy.
+  - Citations of the other AAuth drafts and of HTTP Signature Keys point at the OpenID Foundation specifications.
+  - The BCP 14 key words paragraph is written out; it rendered as literal `{::boilerplate bcp14-tagged}` markup.
+  - Removed Implementation Status. Known implementations are listed at https://github.com/openid/aauth/blob/main/resources.md#implementations.
+  - `urn:aauth:` names are `urn:openid:aauth:` names.
+  - The OpenID Foundation AAuth Working Group is the change controller for the IANA registrations.
+  - Registries move from IANA to the OpenID Foundation ((#oidf-registries)), with designated experts appointed by the OpenID Foundation.
