@@ -10,6 +10,8 @@ This specification extends the AAuth Protocol with structured, vocabulary-based 
 
 This document is being worked on by the OpenID Foundation AAuth Working Group. It was contributed as [draft-hardt-aauth-r3-00](https://datatracker.ietf.org/doc/draft-hardt-aauth-r3/00/).
 
+The latest published draft is at [https://openid.net/specs/aauth-r3-1_0.html](https://openid.net/specs/aauth-r3-1_0.html).
+
 ## Builds
 
 You can view the latest editors' draft at [https://openid.github.io/aauth-r3/main.html](https://openid.github.io/aauth-r3/main.html).
